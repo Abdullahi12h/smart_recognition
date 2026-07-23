@@ -1,0 +1,75 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Profile - Smart Recognition System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-person-circle me-2"></i>My Profile</h3>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                {% if user.profile_image %}
+                <img src="{{ user.profile_image.url }}" class="rounded-circle img-thumbnail mb-3" style="width:150px;height:150px;object-fit:cover" alt="Profile">
+                {% else %}
+                <div class="mb-3">
+                    <i class="bi bi-person-circle display-1 text-primary"></i>
+                </div>
+                {% endif %}
+                <h5>{{ user.get_full_name|default:user.username }}</h5>
+                <p class="text-muted">{{ user.get_role_display }}</p>
+                {% if user.is_online %}
+                <span class="badge bg-success"><i class="bi bi-circle-fill me-1"></i> Online</span>
+                {% else %}
+                <span class="badge bg-secondary"><i class="bi bi-circle me-1"></i> Offline</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0">Account Details</h5></div>
+            <div class="card-body">
+                <table class="table">
+                    <tr><th style="width:140px">Username</th><td>{{ user.username }}</td></tr>
+                    <tr><th>Full Name</th><td>{{ user.get_full_name|default:"-" }}</td></tr>
+                    <tr><th>Email</th><td>{{ user.email|default:"-" }}</td></tr>
+                    <tr><th>Phone</th><td>{{ user.phone|default:"-" }}</td></tr>
+                    <tr><th>Role</th><td><span class="badge bg-info">{{ user.get_role_display }}</span></td></tr>
+                    <tr><th>Last Activity</th><td>{{ user.last_activity|date:"M d, Y H:i:s" }}</td></tr>
+                    <tr><th>Date Joined</th><td>{{ user.date_joined|date:"F d, Y" }}</td></tr>
+                    <tr><th>Active</th><td>{% if user.is_active %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-danger">No</span>{% endif %}</td></tr>
+                </table>
+            </div>
+        </div>
+        <div class="card mt-3">
+            <div class="card-header"><h5 class="mb-0">Quick Stats</h5></div>
+            <div class="card-body">
+                <div class="row g-2">
+                    <div class="col-4">
+                        <div class="border rounded p-3 text-center">
+                            <h4 class="text-primary mb-0">{{ user.generated_reports.count }}</h4>
+                            <small class="text-muted">Reports</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="border rounded p-3 text-center">
+                            <h4 class="text-success mb-0">{{ user.marked_attendances.count }}</h4>
+                            <small class="text-muted">Attendances</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="border rounded p-3 text-center">
+                            <h4 class="text-warning mb-0">{{ user.notifications.count }}</h4>
+                            <small class="text-muted">Notifications</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

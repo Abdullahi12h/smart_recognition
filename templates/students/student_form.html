@@ -1,0 +1,107 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}{% if form.instance.pk %}Edit{% else %}Add{% endif %} Student - Smart Recognition System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-{% if form.instance.pk %}pencil{% else %}plus-circle{% endif %} me-2"></i>{% if form.instance.pk %}Edit{% else %}Add{% endif %} Student</h3>
+    <a href="{% url 'student_list' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post" class="row g-3">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="col-md-4">
+                <label for="id_student_id" class="form-label">Student ID</label>
+                <input type="text" name="student_id" id="id_student_id" class="form-control {% if form.student_id.errors %}is-invalid{% endif %}" value="{{ form.student_id.value|default:'' }}" required>
+                {% if form.student_id.errors %}<div class="invalid-feedback">{{ form.student_id.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-8">
+                <label for="id_full_name" class="form-label">Full Name</label>
+                <input type="text" name="full_name" id="id_full_name" class="form-control {% if form.full_name.errors %}is-invalid{% endif %}" value="{{ form.full_name.value|default:'' }}" required>
+                {% if form.full_name.errors %}<div class="invalid-feedback">{{ form.full_name.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-4">
+                <label for="id_email" class="form-label">Email</label>
+                <input type="email" name="email" id="id_email" class="form-control {% if form.email.errors %}is-invalid{% endif %}" value="{{ form.email.value|default:'' }}">
+                {% if form.email.errors %}<div class="invalid-feedback">{{ form.email.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+                <label for="id_phone" class="form-label">Phone</label>
+                <input type="text" name="phone" id="id_phone" class="form-control {% if form.phone.errors %}is-invalid{% endif %}" value="{{ form.phone.value|default:'' }}">
+                {% if form.phone.errors %}<div class="invalid-feedback">{{ form.phone.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-2">
+                <label for="id_gender" class="form-label">Gender</label>
+                <select name="gender" id="id_gender" class="form-select {% if form.gender.errors %}is-invalid{% endif %}">
+                    <option value="M" {% if form.gender.value == 'M' %}selected{% endif %}>Male</option>
+                    <option value="F" {% if form.gender.value == 'F' %}selected{% endif %}>Female</option>
+                    <option value="O" {% if form.gender.value == 'O' %}selected{% endif %}>Other</option>
+                </select>
+                {% if form.gender.errors %}<div class="invalid-feedback">{{ form.gender.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-2">
+                <label for="id_date_of_birth" class="form-label">Date of Birth</label>
+                <input type="date" name="date_of_birth" id="id_date_of_birth" class="form-control {% if form.date_of_birth.errors %}is-invalid{% endif %}" value="{{ form.date_of_birth.value|date:'Y-m-d'|default:'' }}">
+                {% if form.date_of_birth.errors %}<div class="invalid-feedback">{{ form.date_of_birth.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="col-12">
+                <label for="id_address" class="form-label">Address</label>
+                <textarea name="address" id="id_address" class="form-control {% if form.address.errors %}is-invalid{% endif %}" rows="2">{{ form.address.value|default:'' }}</textarea>
+                {% if form.address.errors %}<div class="invalid-feedback">{{ form.address.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-4">
+                <label for="id_faculty" class="form-label">Faculty</label>
+                <select name="faculty" id="id_faculty" class="form-select {% if form.faculty.errors %}is-invalid{% endif %}">
+                    <option value="">---------</option>
+                    {% for f in form.faculty.field.queryset %}
+                    <option value="{{ f.id }}" {% if form.faculty.value|stringformat:"s" == f.id|stringformat:"s" %}selected{% endif %}>{{ f.name }}</option>
+                    {% endfor %}
+                </select>
+                {% if form.faculty.errors %}<div class="invalid-feedback">{{ form.faculty.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+                <label for="id_department" class="form-label">Department</label>
+                <select name="department" id="id_department" class="form-select {% if form.department.errors %}is-invalid{% endif %}">
+                    <option value="">---------</option>
+                    {% for d in form.department.field.queryset %}
+                    <option value="{{ d.id }}" {% if form.department.value|stringformat:"s" == d.id|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>
+                    {% endfor %}
+                </select>
+                {% if form.department.errors %}<div class="invalid-feedback">{{ form.department.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+                <label for="id_student_class" class="form-label">Class</label>
+                <select name="student_class" id="id_student_class" class="form-select {% if form.student_class.errors %}is-invalid{% endif %}">
+                    <option value="">---------</option>
+                    {% for c in form.student_class.field.queryset %}
+                    <option value="{{ c.id }}" {% if form.student_class.value|stringformat:"s" == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+                {% if form.student_class.errors %}<div class="invalid-feedback">{{ form.student_class.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="col-12">
+                <div class="form-check">
+                    <input type="checkbox" name="is_active" id="id_is_active" class="form-check-input" {% if form.is_active.value %}checked{% endif %}>
+                    <label class="form-check-label" for="id_is_active">Active</label>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Save</button>
+                <a href="{% url 'student_list' %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

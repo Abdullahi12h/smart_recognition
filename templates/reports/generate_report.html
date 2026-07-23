@@ -1,0 +1,61 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Generate Report - Smart Recognition System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-file-earmark-plus me-2"></i>Generate Report</h3>
+    <a href="{% url 'report_list' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="title" class="form-label">Report Title</label>
+                            <input type="text" name="title" id="title" class="form-control" placeholder="e.g., Monthly Attendance Report" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="report_type" class="form-label">Report Type</label>
+                            <select name="report_type" id="report_type" class="form-select" required>
+                                <option value="">-- Select Type --</option>
+                                <option value="daily_attendance">Daily Attendance</option>
+                                <option value="weekly_attendance">Weekly Attendance</option>
+                                <option value="monthly_attendance">Monthly Attendance</option>
+                                <option value="security_incidents">Security Incidents</option>
+                                <option value="recognition_summary">Recognition Summary</option>
+                                <option value="custom">Custom Report</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="file_format" class="form-label">File Format</label>
+                            <select name="file_format" id="file_format" class="form-select">
+                                <option value="pdf">PDF</option>
+                                <option value="excel">Excel</option>
+                                <option value="csv">CSV</option>
+                                <option value="html">HTML</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="date_from" class="form-label">Date From</label>
+                            <input type="date" name="date_from" id="date_from" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="date_to" class="form-label">Date To</label>
+                            <input type="date" name="date_to" id="date_to" class="form-control" required>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary btn-lg w-100"><i class="bi bi-file-earmark-plus"></i> Generate Report</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

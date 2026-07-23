@@ -1,0 +1,61 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Resolve Incident - Smart Recognition System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-check-circle me-2 text-success"></i>Resolve Incident</h3>
+    <a href="{% url 'incident_detail' incident.id %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0">Incident Summary</h5></div>
+            <div class="card-body">
+                <table class="table">
+                    <tr><th style="width:120px">Category</th><td><span class="badge bg-info">{{ incident.get_category_display }}</span></td></tr>
+                    <tr><th>Severity</th><td>
+                        <span class="badge bg-{% if incident.severity == 'critical' %}danger{% elif incident.severity == 'high' %}warning{% else %}secondary{% endif %}">
+                            {{ incident.get_severity_display }}
+                        </span>
+                    </td></tr>
+                    <tr><th>Status</th><td>
+                        {% if incident.status == 'new' %}
+                        <span class="badge bg-danger">New</span>
+                        {% elif incident.status == 'investigating' %}
+                        <span class="badge bg-warning">Investigating</span>
+                        {% else %}
+                        <span class="badge bg-secondary">{{ incident.get_status_display }}</span>
+                        {% endif %}
+                    </td></tr>
+                    <tr><th>Detected</th><td>{{ incident.detected_at|date:"M d, Y H:i" }}</td></tr>
+                    <tr><th>Student</th><td>{{ incident.student.full_name|default:"N/A" }}</td></tr>
+                    <tr><th>Camera</th><td>{{ incident.camera.name|default:"N/A" }}</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0">Resolution Form</h5></div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="notes" class="form-label">Resolution Notes</label>
+                        <textarea name="notes" id="notes" class="form-control" rows="6" placeholder="Describe how this incident was resolved..."></textarea>
+                        <div class="form-text">These notes will be attached to the incident record.</div>
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i> This will mark the incident as <strong>Resolved</strong> and record the current time.
+                    </div>
+                    <button type="submit" class="btn btn-success"><i class="bi bi-check-lg"></i> Resolve Incident</button>
+                    <a href="{% url 'incident_detail' incident.id %}" class="btn btn-outline-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

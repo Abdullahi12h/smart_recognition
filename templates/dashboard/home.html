@@ -1,0 +1,220 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Dashboard - Smart Recognition System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="mb-4"><i class="bi bi-speedometer2 me-2"></i>Dashboard</h2>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-primary h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle text-muted">Total Students</h6>
+                        <h2 class="card-title text-primary mb-0">{{ total_students }}</h2>
+                    </div>
+                    <i class="bi bi-people display-4 text-primary opacity-50"></i>
+                </div>
+                <small class="text-muted">{{ registered_students }} registered with face</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-success h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle text-muted">Present Today</h6>
+                        <h2 class="card-title text-success mb-0">{{ present_today }}</h2>
+                    </div>
+                    <i class="bi bi-check-circle display-4 text-success opacity-50"></i>
+                </div>
+                <small class="text-muted">{{ absent_today }} absent</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-warning h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle text-muted">Unknown Detections</h6>
+                        <h2 class="card-title text-warning mb-0">{{ unknown_detections }}</h2>
+                    </div>
+                    <i class="bi bi-question-circle display-4 text-warning opacity-50"></i>
+                </div>
+                <small class="text-muted">{{ pending_review }} pending review</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-danger h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle text-muted">Active Incidents</h6>
+                        <h2 class="card-title text-danger mb-0">{{ active_incidents }}</h2>
+                    </div>
+                    <i class="bi bi-shield-exclamation display-4 text-danger opacity-50"></i>
+                </div>
+                <small class="text-muted">{{ active_alerts }} active alerts</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Attendance (Last 7 Days)</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="attendanceChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-camera-video me-2"></i>Cameras</h5>
+            </div>
+            <div class="card-body text-center">
+                <h1 class="display-1 mb-0">{{ active_cameras }}</h1>
+                <p class="text-muted">Active of {{ total_cameras }} total</p>
+                <a href="{% url 'camera_list' %}" class="btn btn-outline-primary btn-sm">Manage Cameras</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-bell me-2"></i>Active Alerts</h5>
+                <a href="{% url 'alert_list' %}" class="btn btn-sm btn-outline-secondary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush" id="alertsList">
+                    {% for alert in recent_alerts %}
+                    <div class="list-group-item list-group-item-{{ alert.alert_type }}">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{ alert.title }}</h6>
+                            <small>{{ alert.created_at|timesince }} ago</small>
+                        </div>
+                        <p class="mb-1 small">{{ alert.message|truncatechars:100 }}</p>
+                    </div>
+                    {% empty %}
+                    <div class="list-group-item text-muted text-center">No active alerts</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-shield-exclamation me-2"></i>Recent Incidents</h5>
+                <a href="{% url 'incident_list' %}" class="btn btn-sm btn-outline-secondary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for incident in recent_incidents %}
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">
+                                <span class="badge bg-{% if incident.severity == 'critical' %}danger{% elif incident.severity == 'high' %}warning{% else %}secondary{% endif %} me-1">
+                                    {{ incident.get_severity_display }}
+                                </span>
+                                {{ incident.get_category_display }}
+                            </h6>
+                            <small>{{ incident.detected_at|timesince }} ago</small>
+                        </div>
+                        <p class="mb-1 small">{{ incident.description|truncatechars:100 }}</p>
+                    </div>
+                    {% empty %}
+                    <div class="list-group-item text-muted text-center">No recent incidents</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-3">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-activity me-2"></i>Recent Recognitions</h5>
+                <a href="{% url 'recognition_logs' %}" class="btn btn-sm btn-outline-secondary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Status</th>
+                                <th>Confidence</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in recent_recognitions %}
+                            <tr>
+                                <td>{{ log.student.full_name|default:"Unknown" }}</td>
+                                <td>
+                                    {% if log.is_known %}
+                                    <span class="badge bg-success">Known</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Unknown</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ log.confidence|floatformat:2 }}</td>
+                                <td>{{ log.recognized_at|time }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-muted text-center">No recognition events yet</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const ctx = document.getElementById('attendanceChart').getContext('2d');
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: {{ attendance_chart_labels|safe }},
+        datasets: [{
+            label: 'Present',
+            data: {{ attendance_chart_data|safe }},
+            borderColor: '#198754',
+            backgroundColor: 'rgba(25, 135, 84, 0.1)',
+            tension: 0.3,
+            fill: true,
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 1 } }
+        }
+    }
+});
+</script>
+{% endblock %}

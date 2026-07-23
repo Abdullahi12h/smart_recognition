@@ -1,0 +1,129 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}{{ camera.name }} - Smart Recognition System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-webcam me-2"></i>{{ camera.name }}</h3>
+    <div>
+        {% if camera.status == 'active' %}
+        <a href="{% url 'stop_camera' camera.id %}" class="btn btn-outline-danger"><i class="bi bi-stop"></i> Stop</a>
+        {% else %}
+        <a href="{% url 'start_camera' camera.id %}" class="btn btn-outline-success"><i class="bi bi-play"></i> Start</a>
+        {% endif %}
+        <a href="{% url 'camera_stream' camera.id %}" class="btn btn-outline-info"><i class="bi bi-play-circle"></i> Live Stream</a>
+        <a href="{% url 'camera_edit' camera.id %}" class="btn btn-warning"><i class="bi bi-pencil"></i> Edit</a>
+        <a href="{% url 'camera_delete' camera.id %}" class="btn btn-danger"><i class="bi bi-trash"></i> Delete</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0">Camera Information</h5></div>
+            <div class="card-body">
+                <table class="table">
+                    <tr><th style="width:140px">Name</th><td>{{ camera.name }}</td></tr>
+                    <tr><th>Camera ID</th><td><code>{{ camera.camera_id }}</code></td></tr>
+                    <tr><th>Type</th><td><span class="badge bg-info">{{ camera.get_camera_type_display }}</span></td></tr>
+                    <tr><th>Location</th><td>{{ camera.location|default:"-" }}</td></tr>
+                    <tr><th>Status</th><td>
+                        {% if camera.status == 'active' %}
+                        <span class="badge bg-success">Active</span>
+                        {% elif camera.status == 'inactive' %}
+                        <span class="badge bg-secondary">Inactive</span>
+                        {% elif camera.status == 'error' %}
+                        <span class="badge bg-danger">Error</span>
+                        {% elif camera.status == 'maintenance' %}
+                        <span class="badge bg-warning">Maintenance</span>
+                        {% endif %}
+                    </td></tr>
+                    <tr><th>Active</th><td>{% if camera.is_active %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-secondary">No</span>{% endif %}</td></tr>
+                    <tr><th>Recording</th><td>{% if camera.is_recording %}<span class="badge bg-danger"><i class="bi bi-record-circle"></i> Recording</span>{% else %}<span class="badge bg-secondary">Off</span>{% endif %}</td></tr>
+                </table>
+            </div>
+        </div>
+        <div class="card mt-3">
+            <div class="card-header"><h5 class="mb-0">Connection Details</h5></div>
+            <div class="card-body">
+                <table class="table">
+                    <tr><th style="width:140px">Stream URL</th><td><code>{{ camera.stream_url|default:"-" }}</code></td></tr>
+                    <tr><th>Username</th><td>{{ camera.username|default:"-" }}</td></tr>
+                    <tr><th>RTSP Port</th><td>{{ camera.rtsp_port }}</td></tr>
+                    <tr><th>FPS</th><td>{{ camera.fps }}</td></tr>
+                    <tr><th>Resolution</th><td>{{ camera.resolution_width }}x{{ camera.resolution_height }}</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Live Feed</h5>
+                <span class="badge bg-{% if camera.status == 'active' %}success{% else %}secondary{% endif %}" id="feed-status">
+                    {{ camera.get_status_display }}
+                </span>
+            </div>
+            <div class="card-body bg-dark text-center" style="min-height:300px">
+                {% if camera.status == 'active' %}
+                <img id="live-feed" src="{% url 'camera_feed' camera.id %}" class="img-fluid rounded" alt="Live feed" style="max-height:400px">
+                {% else %}
+                <div class="d-flex align-items-center justify-content-center h-100 text-muted">
+                    <div><i class="bi bi-camera-video-off display-1 d-block mb-2"></i><span>Camera is inactive</span></div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-3">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0">Recent Recognition Logs</h5></div>
+            <div class="table-responsive">
+                <table class="table table-striped table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Student</th>
+                            <th>Status</th>
+                            <th>Confidence</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in camera.recognition_logs.all|slice:":10" %}
+                        <tr>
+                            <td>{{ log.recognized_at|date:"H:i:s" }}</td>
+                            <td>{{ log.student.full_name|default:"Unknown" }}</td>
+                            <td>
+                                {% if log.is_known %}
+                                <span class="badge bg-success">Known</span>
+                                {% else %}
+                                <span class="badge bg-danger">Unknown</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ log.confidence|floatformat:2 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-muted text-center">No recognition events</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if camera.status == 'active' %}
+<script>
+setInterval(function() {
+    var img = document.getElementById('live-feed');
+    if (img) img.src = '{% url "camera_feed" camera.id %}?t=' + new Date().getTime();
+}, 1000);
+</script>
+{% endif %}
+{% endblock %}

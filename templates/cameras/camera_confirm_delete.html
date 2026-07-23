@@ -1,0 +1,35 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Delete Camera - Smart Recognition System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-trash me-2 text-danger"></i>Delete Camera</h3>
+    <a href="{% url 'camera_detail' camera.id %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+
+<div class="card border-danger">
+    <div class="card-header bg-danger text-white">
+        <h5 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Confirm Deletion</h5>
+    </div>
+    <div class="card-body">
+        <p class="fs-5">Are you sure you want to delete the following camera?</p>
+        <table class="table table-bordered">
+            <tr><th style="width:140px">Name</th><td>{{ camera.name }}</td></tr>
+            <tr><th>Camera ID</th><td><code>{{ camera.camera_id }}</code></td></tr>
+            <tr><th>Type</th><td>{{ camera.get_camera_type_display }}</td></tr>
+            <tr><th>Location</th><td>{{ camera.location|default:"-" }}</td></tr>
+            <tr><th>Status</th><td>{{ camera.get_status_display }}</td></tr>
+        </table>
+        <div class="alert alert-warning">
+            <i class="bi bi-info-circle me-2"></i> This action cannot be undone. All associated feeds and recognition logs will be removed.
+        </div>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Yes, Delete</button>
+            <a href="{% url 'camera_detail' camera.id %}" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Today's Attendance - Smart Recognition System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-calendar-day me-2"></i>Today's Attendance</h3>
+    <div>
+        <a href="{% url 'attendance_list' %}" class="btn btn-outline-secondary"><i class="bi bi-list"></i> All Records</a>
+        <a href="{% url 'realtime_attendance' %}" class="btn btn-outline-info"><i class="bi bi-broadcast"></i> Real-time</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-primary h-100">
+            <div class="card-body text-center">
+                <h6 class="card-subtitle text-muted">{{ today|date:"l, F d, Y" }}</h6>
+                <h1 class="display-3 text-primary mb-0">{{ total }}</h1>
+                <p class="text-muted">Total Records</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-success h-100">
+            <div class="card-body text-center">
+                <h6 class="card-subtitle text-muted">Present</h6>
+                <h1 class="display-3 text-success mb-0">{{ present }}</h1>
+                <p class="text-muted">Students</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-danger h-100">
+            <div class="card-body text-center">
+                <h6 class="card-subtitle text-muted">Absent</h6>
+                <h1 class="display-3 text-danger mb-0">{{ absent }}</h1>
+                <p class="text-muted">Students</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Attendance Entries</h5>
+        <span class="badge bg-primary">{{ total }} entries</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-striped table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Student</th>
+                    <th>Time In</th>
+                    <th>Time Out</th>
+                    <th>Status</th>
+                    <th>Confidence</th>
+                    <th>Camera</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in attendances %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td><a href="{% url 'student_detail' a.student.id %}">{{ a.student.full_name }}</a></td>
+                    <td>{{ a.time_in|time:"H:i:s" }}</td>
+                    <td>{{ a.time_out|time:"H:i:s"|default:"-" }}</td>
+                    <td>
+                        <span class="badge bg-{% if a.status == 'present' %}success{% elif a.status == 'absent' %}danger{% elif a.status == 'late' %}warning{% else %}secondary{% endif %}">
+                            {{ a.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ a.confidence|floatformat:2 }}</td>
+                    <td>{{ a.camera.name|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No attendance records for today</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

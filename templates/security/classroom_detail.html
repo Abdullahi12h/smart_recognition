@@ -1,0 +1,75 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}{{ classroom.name }} - Smart Recognition System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-building me-2"></i>{{ classroom.name }}</h3>
+    <a href="{% url 'classroom_list' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0">Classroom Information</h5></div>
+            <div class="card-body">
+                <table class="table">
+                    <tr><th style="width:120px">Name</th><td>{{ classroom.name }}</td></tr>
+                    <tr><th>Code</th><td><code>{{ classroom.code }}</code></td></tr>
+                    <tr><th>Location</th><td>{{ classroom.location|default:"-" }}</td></tr>
+                    <tr><th>Capacity</th><td>{{ classroom.capacity }}</td></tr>
+                    <tr><th>Camera</th><td>{{ classroom.camera.name|default:"-" }}</td></tr>
+                    <tr><th>Status</th><td>
+                        {% if classroom.is_active %}
+                        <span class="badge bg-success">Active</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Inactive</span>
+                        {% endif %}
+                    </td></tr>
+                    <tr><th>Enrollments</th><td><span class="badge bg-primary">{{ enrollments.count }}</span></td></tr>
+                    <tr><th>Created</th><td>{{ classroom.created_at|date:"M d, Y" }}</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Enrollments ({{ enrollments.count }})</h5>
+                <a href="{% url 'add_enrollment' %}?classroom={{ classroom.id }}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> Add Enrollment</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-striped table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Student ID</th>
+                            <th>Enrolled At</th>
+                            <th>Active</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for e in enrollments %}
+                        <tr>
+                            <td><a href="{% url 'student_detail' e.student.id %}">{{ e.student.full_name }}</a></td>
+                            <td><code>{{ e.student.student_id }}</code></td>
+                            <td>{{ e.enrolled_at|date:"M d, Y" }}</td>
+                            <td>
+                                {% if e.is_active %}
+                                <span class="badge bg-success">Yes</span>
+                                {% else %}
+                                <span class="badge bg-secondary">No</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-3">No enrollments</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

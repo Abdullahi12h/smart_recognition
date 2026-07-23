@@ -1,0 +1,131 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Live Stream - {{ camera.name }} - Smart Recognition System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-play-circle me-2"></i>Live Stream: {{ camera.name }}</h3>
+    <div>
+        <a href="{% url 'camera_detail' camera.id %}" class="btn btn-outline-secondary"><i class="bi bi-info-circle"></i> Details</a>
+        <span class="badge bg-{% if camera.status == 'active' %}success{% else %}secondary{% endif %} fs-6" id="status-badge">
+            {{ camera.get_status_display }}
+        </span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-9">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-camera-video me-2"></i>Video Feed</h5>
+                <div>
+                    <span id="fps-display" class="text-muted me-2">FPS: 0</span>
+                    <span id="face-count" class="text-muted">Faces: 0</span>
+                </div>
+            </div>
+            <div class="card-body bg-dark text-center p-0 position-relative" style="min-height:480px">
+                <canvas id="video-canvas" class="w-100" style="max-height:600px"></canvas>
+                <div id="no-stream" class="d-none position-absolute top-50 start-50 translate-text text-center text-muted">
+                    <i class="bi bi-camera-video-off display-1 d-block mb-2"></i>
+                    <span>No stream available</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3">
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0"><i class="bi bi-activity me-2"></i>Detection Log</h5></div>
+            <div class="card-body p-0" style="max-height:500px; overflow-y:auto">
+                <div id="detection-log" class="list-group list-group-flush">
+                    <div class="list-group-item text-muted text-center small">Waiting for detections...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const cameraId = {{ camera.id }};
+const wsUrl = 'ws://localhost:8000/ws/camera/' + cameraId + '/';
+const canvas = document.getElementById('video-canvas');
+const ctx = canvas.getContext('2d');
+let socket = null;
+
+function connect() {
+    socket = new WebSocket(wsUrl);
+
+    socket.onopen = function() {
+        document.getElementById('status-badge').className = 'badge bg-success fs-6';
+        document.getElementById('status-badge').textContent = 'Connected';
+    };
+
+    socket.onmessage = function(e) {
+        const data = JSON.parse(e.data);
+        if (data.frame) {
+            const img = new Image();
+            img.onload = function() {
+                canvas.width = img.width;
+                canvas.height = img.height;
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                if (data.detections) {
+                    data.detections.forEach(function(d) {
+                        const [x, y, w, h] = d.bbox;
+                        ctx.strokeStyle = d.is_known ? '#198754' : '#dc3545';
+                        ctx.lineWidth = 3;
+                        ctx.strokeRect(x, y, w, h);
+
+                        ctx.fillStyle = d.is_known ? 'rgba(25,135,84,0.7)' : 'rgba(220,53,69,0.7)';
+                        const label = d.name || 'Unknown';
+                        const labelWidth = ctx.measureText(label).width + 20;
+                        ctx.fillRect(x, y - 30, Math.max(labelWidth, 60), 30);
+                        ctx.fillStyle = '#fff';
+                        ctx.font = 'bold 14px Arial';
+                        ctx.fillText(label, x + 10, y - 10);
+                    });
+                }
+
+                document.getElementById('fps-display').textContent = 'FPS: ' + (data.fps || 0).toFixed(1);
+                document.getElementById('face-count').textContent = 'Faces: ' + (data.detections ? data.detections.length : 0);
+            };
+            img.src = 'data:image/jpeg;base64,' + data.frame;
+        }
+
+        if (data.detections && data.detections.length > 0) {
+            const log = document.getElementById('detection-log');
+            data.detections.forEach(function(d) {
+                const item = document.createElement('div');
+                item.className = 'list-group-item list-group-item-action py-2';
+                const status = d.is_known ? 'success' : 'danger';
+                const label = d.is_known ? 'Known' : 'Unknown';
+                item.innerHTML = `
+                    <div class="d-flex justify-content-between">
+                        <strong>${d.name || 'Unknown'}</strong>
+                        <span class="badge bg-${status}">${label}</span>
+                    </div>
+                    <small class="text-muted">${d.confidence ? (d.confidence * 100).toFixed(1) + '%' : '-'}</small>
+                `;
+                log.insertBefore(item, log.firstChild);
+                if (log.children.length > 50) log.removeChild(log.lastChild);
+            });
+        }
+    };
+
+    socket.onclose = function() {
+        document.getElementById('status-badge').className = 'badge bg-danger fs-6';
+        document.getElementById('status-badge').textContent = 'Disconnected';
+        setTimeout(connect, 3000);
+    };
+
+    socket.onerror = function() {
+        document.getElementById('status-badge').className = 'badge bg-warning fs-6';
+        document.getElementById('status-badge').textContent = 'Error';
+    };
+}
+
+connect();
+</script>
+{% endblock %}

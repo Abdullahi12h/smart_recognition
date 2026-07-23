@@ -1,0 +1,90 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Register Face - {{ student.full_name }} - Smart Recognition System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-camera me-2"></i>Register Face - {{ student.full_name }}</h3>
+    <a href="{% url 'student_detail' student.id %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0">Student Info</h5></div>
+            <div class="card-body">
+                <table class="table">
+                    <tr><th>Student ID</th><td><code>{{ student.student_id }}</code></td></tr>
+                    <tr><th>Name</th><td>{{ student.full_name }}</td></tr>
+                    <tr><th>Gender</th><td>{{ student.get_gender_display }}</td></tr>
+                    <tr><th>Faculty</th><td>{{ student.faculty|default:"-" }}</td></tr>
+                    <tr><th>Department</th><td>{{ student.department|default:"-" }}</td></tr>
+                </table>
+                <span class="badge bg-{% if student.is_active %}success{% else %}secondary{% endif %}">
+                    {{ student.is_active|yesno:"Active,Inactive" }}
+                </span>
+                {% if student.is_registered %}
+                <span class="badge bg-info"><i class="bi bi-person-check"></i> Face Registered</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0">Upload Face Image</h5></div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data" class="text-center">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label for="image" class="form-label">Select a clear face image</label>
+                        <input type="file" name="image" id="image" class="form-control" accept="image/*" required>
+                        <div class="form-text">Supported formats: JPG, PNG. Ensure the face is clearly visible.</div>
+                    </div>
+                    <div class="mb-3">
+                        <img id="preview" class="img-fluid rounded border d-none" style="max-height:300px">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-upload"></i> Upload & Register</button>
+                </form>
+            </div>
+        </div>
+        {% if student.faces.exists %}
+        <div class="card mt-3">
+            <div class="card-header"><h5 class="mb-0">Existing Faces ({{ student.faces.count }})</h5></div>
+            <div class="card-body">
+                <div class="row g-2">
+                    {% for face in student.faces.all %}
+                    <div class="col-4 col-md-3">
+                        <div class="position-relative">
+                            <img src="{{ face.image.url }}" class="img-fluid rounded border" alt="Face {{ forloop.counter }}">
+                            {% if face.is_primary %}
+                            <span class="badge bg-primary position-absolute top-0 end-0">Primary</span>
+                            {% endif %}
+                        </div>
+                        <small class="d-block text-center text-muted">{{ face.uploaded_at|date:"M d, Y" }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('image').addEventListener('change', function(e) {
+    const preview = document.getElementById('preview');
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+            preview.src = ev.target.result;
+            preview.classList.remove('d-none');
+        };
+        reader.readAsDataURL(file);
+    }
+});
+</script>
+{% endblock %}

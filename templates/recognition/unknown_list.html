@@ -1,0 +1,63 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Unknown Persons - Smart Recognition System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-question-circle me-2 text-warning"></i>Unknown Persons</h3>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-striped table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Snapshot</th>
+                    <th>Camera</th>
+                    <th>Detected At</th>
+                    <th>Alerted</th>
+                    <th>Reviewed</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in unknowns %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>
+                        {% if u.snapshot %}
+                        <img src="{{ u.snapshot.url }}" class="rounded" style="width:64px;height:64px;object-fit:cover" alt="Snapshot">
+                        {% else %}-{% endif %}
+                    </td>
+                    <td>{{ u.camera.name|default:"-" }}</td>
+                    <td>{{ u.detected_at|date:"M d, Y H:i:s" }}</td>
+                    <td>
+                        {% if u.is_alerted %}
+                        <span class="badge bg-danger"><i class="bi bi-bell"></i> Alerted</span>
+                        {% else %}
+                        <span class="badge bg-secondary">No</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if u.is_reviewed %}
+                        <span class="badge bg-success"><i class="bi bi-check"></i> Reviewed</span>
+                        {% else %}
+                        <span class="badge bg-warning">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if not u.is_reviewed %}
+                        <a href="{% url 'review_unknown' u.id %}" class="btn btn-sm btn-success"><i class="bi bi-check-lg"></i> Mark Reviewed</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No unknown persons detected</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

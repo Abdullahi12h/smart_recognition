@@ -1,0 +1,91 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}{% if form.instance.pk %}Edit{% else %}Add{% endif %} Camera - Smart Recognition System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-{% if form.instance.pk %}pencil{% else %}plus-circle{% endif %} me-2"></i>{% if form.instance.pk %}Edit{% else %}Add{% endif %} Camera</h3>
+    <a href="{% url 'camera_list' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post" class="row g-3">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="col-md-6">
+                <label for="id_name" class="form-label">Name</label>
+                <input type="text" name="name" id="id_name" class="form-control {% if form.name.errors %}is-invalid{% endif %}" value="{{ form.name.value|default:'' }}" required>
+                {% if form.name.errors %}<div class="invalid-feedback">{{ form.name.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+                <label for="id_camera_id" class="form-label">Camera ID</label>
+                <input type="text" name="camera_id" id="id_camera_id" class="form-control {% if form.camera_id.errors %}is-invalid{% endif %}" value="{{ form.camera_id.value|default:'' }}" required>
+                {% if form.camera_id.errors %}<div class="invalid-feedback">{{ form.camera_id.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-4">
+                <label for="id_camera_type" class="form-label">Type</label>
+                <select name="camera_type" id="id_camera_type" class="form-select {% if form.camera_type.errors %}is-invalid{% endif %}">
+                    {% for value, label in form.fields.camera_type.choices %}
+                    <option value="{{ value }}" {% if form.camera_type.value == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                {% if form.camera_type.errors %}<div class="invalid-feedback">{{ form.camera_type.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+                <label for="id_status" class="form-label">Status</label>
+                <select name="status" id="id_status" class="form-select {% if form.status.errors %}is-invalid{% endif %}">
+                    {% for value, label in form.fields.status.choices %}
+                    <option value="{{ value }}" {% if form.status.value == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                {% if form.status.errors %}<div class="invalid-feedback">{{ form.status.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+                <label for="id_location" class="form-label">Location</label>
+                <input type="text" name="location" id="id_location" class="form-control {% if form.location.errors %}is-invalid{% endif %}" value="{{ form.location.value|default:'' }}">
+                {% if form.location.errors %}<div class="invalid-feedback">{{ form.location.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-8">
+                <label for="id_stream_url" class="form-label">Stream URL</label>
+                <input type="url" name="stream_url" id="id_stream_url" class="form-control {% if form.stream_url.errors %}is-invalid{% endif %}" value="{{ form.stream_url.value|default:'' }}">
+                {% if form.stream_url.errors %}<div class="invalid-feedback">{{ form.stream_url.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-2">
+                <label for="id_rtsp_port" class="form-label">RTSP Port</label>
+                <input type="number" name="rtsp_port" id="id_rtsp_port" class="form-control {% if form.rtsp_port.errors %}is-invalid{% endif %}" value="{{ form.rtsp_port.value|default:'554' }}">
+                {% if form.rtsp_port.errors %}<div class="invalid-feedback">{{ form.rtsp_port.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-2">
+                <label for="id_username" class="form-label">Username</label>
+                <input type="text" name="username" id="id_username" class="form-control {% if form.username.errors %}is-invalid{% endif %}" value="{{ form.username.value|default:'' }}">
+                {% if form.username.errors %}<div class="invalid-feedback">{{ form.username.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-6">
+                <label for="id_password" class="form-label">Password</label>
+                <input type="password" name="password" id="id_password" class="form-control {% if form.password.errors %}is-invalid{% endif %}" value="{{ form.password.value|default:'' }}">
+                {% if form.password.errors %}<div class="invalid-feedback">{{ form.password.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="col-12">
+                <div class="form-check">
+                    <input type="checkbox" name="is_active" id="id_is_active" class="form-check-input" {% if form.is_active.value %}checked{% endif %}>
+                    <label class="form-check-label" for="id_is_active">Active</label>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Save</button>
+                <a href="{% url 'camera_list' %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

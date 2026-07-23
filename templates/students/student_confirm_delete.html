@@ -1,0 +1,36 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Delete Student - Smart Recognition System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-trash me-2 text-danger"></i>Delete Student</h3>
+    <a href="{% url 'student_detail' student.id %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+
+<div class="card border-danger">
+    <div class="card-header bg-danger text-white">
+        <h5 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Confirm Deletion</h5>
+    </div>
+    <div class="card-body">
+        <p class="fs-5">Are you sure you want to delete the following student?</p>
+        <table class="table table-bordered">
+            <tr><th style="width:150px">Student ID</th><td><code>{{ student.student_id }}</code></td></tr>
+            <tr><th>Full Name</th><td>{{ student.full_name }}</td></tr>
+            <tr><th>Email</th><td>{{ student.email|default:"-" }}</td></tr>
+            <tr><th>Faculty</th><td>{{ student.faculty|default:"-" }}</td></tr>
+            <tr><th>Department</th><td>{{ student.department|default:"-" }}</td></tr>
+            <tr><th>Registered Faces</th><td>{{ student.faces.count }}</td></tr>
+        </table>
+        <div class="alert alert-warning">
+            <i class="bi bi-info-circle me-2"></i> This action cannot be undone. All associated face data and attendance records will also be removed.
+        </div>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Yes, Delete</button>
+            <a href="{% url 'student_detail' student.id %}" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

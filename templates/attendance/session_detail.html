@@ -1,0 +1,87 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}{{ session.name }} - Smart Recognition System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-collection me-2"></i>{{ session.name }}</h3>
+    <div>
+        {% if session.status == 'active' %}
+        <a href="{% url 'session_close' session.id %}" class="btn btn-outline-danger" onclick="return confirm('Close this session?')"><i class="bi bi-stop"></i> Close Session</a>
+        {% endif %}
+        <a href="{% url 'session_list' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0">Session Info</h5></div>
+            <div class="card-body">
+                <table class="table">
+                    <tr><th style="width:150px">Name</th><td>{{ session.name }}</td></tr>
+                    <tr><th>Status</th><td>
+                        {% if session.status == 'active' %}
+                        <span class="badge bg-success">Active</span>
+                        {% elif session.status == 'closed' %}
+                        <span class="badge bg-secondary">Closed</span>
+                        {% elif session.status == 'cancelled' %}
+                        <span class="badge bg-danger">Cancelled</span>
+                        {% endif %}
+                    </td></tr>
+                    <tr><th>Started By</th><td>{{ session.started_by.get_full_name|default:session.started_by.username }}</td></tr>
+                    <tr><th>Camera</th><td>{{ session.camera.name|default:"-" }}</td></tr>
+                    <tr><th>Started At</th><td>{{ session.started_at|date:"F d, Y H:i:s" }}</td></tr>
+                    <tr><th>Ended At</th><td>{{ session.ended_at|date:"F d, Y H:i:s"|default:"-" }}</td></tr>
+                    <tr><th>Notes</th><td>{{ session.notes|default:"-" }}</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-primary h-100">
+            <div class="card-body text-center">
+                <h6 class="card-subtitle text-muted">Total Attendances</h6>
+                <h1 class="display-4 text-primary mb-0">{{ attendances.count }}</h1>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header"><h5 class="mb-0">Attendance Records</h5></div>
+    <div class="table-responsive">
+        <table class="table table-striped table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Student</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Confidence</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in attendances %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td><a href="{% url 'student_detail' a.student.id %}">{{ a.student.full_name }}</a></td>
+                    <td>{{ a.date|date:"M d, Y" }}</td>
+                    <td>{{ a.time_in|time:"H:i:s" }}</td>
+                    <td>
+                        <span class="badge bg-{% if a.status == 'present' %}success{% elif a.status == 'absent' %}danger{% elif a.status == 'late' %}warning{% else %}secondary{% endif %}">
+                            {{ a.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ a.confidence|floatformat:2 }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No attendance records in this session</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

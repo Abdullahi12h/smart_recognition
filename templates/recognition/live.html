@@ -1,0 +1,280 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Live Recognition - Smart Recognition System{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-12">
+        <h3><i class="bi bi-camera-video me-2"></i>Live Face Recognition</h3>
+        <p class="text-muted">Camera waa inay shidnaanaysaa. Wajiga la aqoonsaday wuxuu ku qoranyahay sanduuqa.</p>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-webcam me-2"></i>Camera Feed</span>
+                <div>
+                    <button id="btnStart" class="btn btn-success btn-sm" onclick="startCamera()">
+                        <i class="bi bi-play-fill"></i> Start
+                    </button>
+                    <button id="btnStop" class="btn btn-danger btn-sm" onclick="stopCamera()" disabled>
+                        <i class="bi bi-stop-fill"></i> Stop
+                    </button>
+                </div>
+            </div>
+            <div class="card-body text-center bg-dark" style="min-height: 480px;">
+                <video id="video" width="100%" height="100%" autoplay playsinline style="display:none; max-height:460px;"></video>
+                <canvas id="canvas" style="display:none; max-height:460px;"></canvas>
+                <div id="placeholder" class="d-flex align-items-center justify-content-center text-muted" style="height:400px;">
+                    <div>
+                        <i class="bi bi-camera display-1 d-block mb-3"></i>
+                        <p>Click <strong>Start</strong> to activate camera</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-info-circle me-2"></i>Status</div>
+            <div class="card-body">
+                <div id="statusDisplay" class="text-muted">Camera inactive</div>
+                <hr>
+                <div class="d-flex justify-content-between">
+                    <span>Faces detected:</span>
+                    <span id="faceCount" class="badge bg-secondary">0</span>
+                </div>
+                <div class="d-flex justify-content-between mt-2">
+                    <span>Known:</span>
+                    <span id="knownCount" class="badge bg-success">0</span>
+                </div>
+                <div class="d-flex justify-content-between mt-2">
+                    <span>Unknown:</span>
+                    <span id="unknownCount" class="badge bg-danger">0</span>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header"><i class="bi bi-list-ul me-2"></i>Detected Faces</div>
+            <div class="card-body p-0">
+                <div id="detectionList" class="list-group list-group-flush" style="max-height:300px;overflow-y:auto;">
+                    <div class="list-group-item text-muted text-center">No detections yet</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Audio element for alarm -->
+<audio id="alarmSound" preload="auto" loop>
+    <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACAf39/f4B/f3+AgH9/f3+AgH9/f3+AgH9/f4B/f3+AgH9/f3+AgH9/f3+AgH9/f3+AgH9/f3+AgH9/f4B/f3+AgH9/f3+AgH9/f3+AgH9/f3+AgH9/f3+AgH9/f4B/f3+AgH9/f3+AgH9/f3+AgH9/f3+AgH9/f4B/f3+AgH9/f3+AgH9/f3+AgH9/f3+AgH9/f3+AgH9/f4B/f3+AgH9/f3+AgH9/f3+AgH9/f3+AgH9/f4B/f3+AgH9/f3+AgH9/f3+AgH9/f3+AgH9/f3+AgH9/f4B/f3+AgH9/f3+AgH9/f3+AgH9/f3+AgH9/f4B/f3+AgH9/f3+AgH9/f3+AgH9/f3+AgH9/f3+AgH9/f4B/f3+AgH9/f3+AgH9/f3+AgH9/f3+AgH9/f4B/f3+AgH9/f3+AgH9/f3+AgH9/f3+AgH9/fw==" type="audio/wav">
+</audio>
+
+<div id="alarmBanner" class="position-fixed top-0 start-0 w-100 bg-danger text-white text-center py-3" style="display:none;z-index:9999;animation:alarm-flash 0.5s infinite;">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i> UNKNOWN PERSON DETECTED!
+    <button class="btn btn-light btn-sm ms-3" onclick="dismissAlarm()">Dismiss</button>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<style>
+@keyframes alarm-flash {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+</style>
+<script>
+let stream = null;
+let isRunning = false;
+let intervalId = null;
+let unknownAlarmActive = false;
+let csrfToken = '';
+
+document.addEventListener('DOMContentLoaded', function() {
+    const meta = document.querySelector('input[name="csrfmiddlewaretoken"]');
+    if (meta) csrfToken = meta.value;
+});
+
+function startCamera() {
+    document.getElementById('btnStart').disabled = true;
+    document.getElementById('btnStop').disabled = false;
+    document.getElementById('placeholder').style.display = 'none';
+
+    const video = document.getElementById('video');
+    video.style.display = 'block';
+
+    navigator.mediaDevices.getUserMedia({
+        video: { width: 640, height: 480, facingMode: 'user' },
+        audio: false
+    }).then(function(s) {
+        stream = s;
+        video.srcObject = s;
+        video.play();
+        isRunning = true;
+
+        document.getElementById('statusDisplay').innerHTML = '<span class="text-success"><i class="bi bi-check-circle"></i> Camera active - detecting...</span>';
+
+        setTimeout(function() {
+            startDetectionLoop();
+        }, 1000);
+    }).catch(function(err) {
+        alert('Camera error: ' + err.message);
+        document.getElementById('btnStart').disabled = false;
+        document.getElementById('btnStop').disabled = true;
+        document.getElementById('placeholder').style.display = 'block';
+        video.style.display = 'none';
+    });
+}
+
+function stopCamera() {
+    isRunning = false;
+    if (intervalId) { clearInterval(intervalId); intervalId = null; }
+    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+
+    document.getElementById('btnStart').disabled = false;
+    document.getElementById('btnStop').disabled = true;
+    document.getElementById('video').style.display = 'none';
+    document.getElementById('canvas').style.display = 'none';
+    document.getElementById('placeholder').style.display = 'flex';
+    document.getElementById('statusDisplay').innerHTML = '<span class="text-muted">Camera inactive</span>';
+    dismissAlarm();
+}
+
+function startDetectionLoop() {
+    if (!isRunning) return;
+
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    canvas.width = 640;
+    canvas.height = 480;
+
+    intervalId = setInterval(function() {
+        if (!isRunning) return;
+
+        ctx.drawImage(video, 0, 0, 640, 480);
+        const imageData = canvas.toDataURL('image/jpeg', 0.7);
+
+        sendForDetection(imageData);
+    }, 1500);
+}
+
+function sendForDetection(imageData) {
+    fetch('/api/recognition/detect/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({ image: imageData })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        if (data.error) {
+            document.getElementById('statusDisplay').innerHTML = '<span class="text-danger">Error: ' + data.error + '</span>';
+            return;
+        }
+        displayResults(data);
+    })
+    .catch(function(err) {
+        console.error('Detection error:', err);
+    });
+}
+
+function displayResults(data) {
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const video = document.getElementById('video');
+
+    ctx.drawImage(video, 0, 0, 640, 480);
+
+    document.getElementById('faceCount').textContent = data.face_count || 0;
+    let known = 0, unknown = 0;
+    const listHtml = [];
+
+    (data.faces || []).forEach(function(face) {
+        if (face.is_known) { known++; }
+        else { unknown++; }
+
+        const bbox = face.bbox;
+        if (bbox && bbox.length >= 4) {
+            const x = bbox[0], y = bbox[1], w = bbox[2] - bbox[0], h = bbox[3] - bbox[1];
+
+            if (face.is_known) {
+                ctx.strokeStyle = '#00ff00';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(x, y, w, h);
+                ctx.fillStyle = 'rgba(0,255,0,0.6)';
+                ctx.fillRect(x, y - 28, ctx.measureText(face.student_name || '').width + 20, 28);
+                ctx.fillStyle = '#000';
+                ctx.font = '16px Arial';
+                ctx.fillText(face.student_name + ' (' + face.confidence.toFixed(2) + ')', x + 5, y - 8);
+            } else {
+                ctx.strokeStyle = '#ff0000';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(x, y, w, h);
+                ctx.fillStyle = 'rgba(255,0,0,0.6)';
+                ctx.fillRect(x, y - 28, 150, 28);
+                ctx.fillStyle = '#fff';
+                ctx.font = '16px Arial';
+                ctx.fillText('UNKNOWN', x + 5, y - 8);
+            }
+        }
+
+        const icon = face.is_known ? 'bi-person-check-fill text-success' : 'bi-question-circle-fill text-danger';
+        const name = face.is_known ? (face.student_name || 'Unknown') : '<span class="text-danger">UNKNOWN PERSON</span>';
+        listHtml.push(
+            '<div class="list-group-item list-group-item-action detection-item' + (face.is_known ? '' : ' list-group-item-danger') + '">' +
+            '<i class="bi ' + icon + ' me-2"></i> ' + name +
+            ' <span class="badge bg-' + (face.is_known ? 'success' : 'danger') + ' float-end">' + face.confidence.toFixed(2) + '</span></div>'
+        );
+    });
+
+    document.getElementById('knownCount').textContent = known;
+    document.getElementById('unknownCount').textContent = unknown;
+
+    const listEl = document.getElementById('detectionList');
+    if (listHtml.length === 0) {
+        listEl.innerHTML = '<div class="list-group-item text-muted text-center">No faces detected</div>';
+    } else {
+        listEl.innerHTML = listHtml.join('');
+    }
+
+    if (data.unknown_detected && !unknownAlarmActive) {
+        triggerAlarm();
+    } else if (!data.unknown_detected) {
+        dismissAlarm();
+    }
+}
+
+function triggerAlarm() {
+    unknownAlarmActive = true;
+    document.getElementById('alarmBanner').style.display = 'block';
+    try {
+        var audio = document.getElementById('alarmSound');
+        audio.play().catch(function(e) {});
+    } catch(e) {}
+}
+
+function dismissAlarm() {
+    unknownAlarmActive = false;
+    document.getElementById('alarmBanner').style.display = 'none';
+    try {
+        var audio = document.getElementById('alarmSound');
+        audio.pause();
+        audio.currentTime = 0;
+    } catch(e) {}
+}
+
+function getCookie(name) {
+    var value = '; ' + document.cookie;
+    var parts = value.split('; ' + name + '=');
+    if (parts.length === 2) return parts.pop().split(';').shift();
+    return '';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}New Attendance Session - Smart Recognition System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-plus-circle me-2"></i>New Attendance Session</h3>
+    <a href="{% url 'session_list' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post" class="row g-3">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="col-md-6">
+                <label for="id_name" class="form-label">Session Name</label>
+                <input type="text" name="name" id="id_name" class="form-control {% if form.name.errors %}is-invalid{% endif %}" value="{{ form.name.value|default:'' }}" required>
+                {% if form.name.errors %}<div class="invalid-feedback">{{ form.name.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+                <label for="id_camera" class="form-label">Camera</label>
+                <select name="camera" id="id_camera" class="form-select {% if form.camera.errors %}is-invalid{% endif %}">
+                    <option value="">---------</option>
+                    {% for c in form.camera.field.queryset %}
+                    <option value="{{ c.id }}" {% if form.camera.value|stringformat:"s" == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+                {% if form.camera.errors %}<div class="invalid-feedback">{{ form.camera.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="col-12">
+                <label for="id_notes" class="form-label">Notes</label>
+                <textarea name="notes" id="id_notes" class="form-control {% if form.notes.errors %}is-invalid{% endif %}" rows="3">{{ form.notes.value|default:'' }}</textarea>
+                {% if form.notes.errors %}<div class="invalid-feedback">{{ form.notes.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Create Session</button>
+                <a href="{% url 'session_list' %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

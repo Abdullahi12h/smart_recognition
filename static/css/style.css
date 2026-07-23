@@ -1,0 +1,184 @@
+:root {
+    --bs-body-bg: #0d1117;
+    --bs-body-color: #c9d1d9;
+}
+
+body {
+    background-color: var(--bs-body-bg);
+    color: var(--bs-body-color);
+    min-height: 100vh;
+}
+
+.navbar {
+    border-bottom: 1px solid #30363d !important;
+}
+
+.card {
+    background-color: #161b22;
+    border: 1px solid #30363d;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+
+.card-header {
+    background-color: #0d1117;
+    border-bottom: 1px solid #30363d;
+}
+
+.table {
+    color: var(--bs-body-color);
+    margin-bottom: 0;
+}
+
+.table > thead {
+    background-color: #0d1117;
+    color: #8b949e;
+}
+
+.table > tbody > tr:hover {
+    background-color: rgba(255,255,255,0.03);
+}
+
+.form-control, .form-select {
+    background-color: #0d1117;
+    border: 1px solid #30363d;
+    color: var(--bs-body-color);
+}
+
+.form-control:focus, .form-select:focus {
+    background-color: #0d1117;
+    border-color: #58a6ff;
+    color: var(--bs-body-color);
+    box-shadow: 0 0 0 0.2rem rgba(88, 166, 255, 0.25);
+}
+
+.btn-outline-secondary {
+    border-color: #30363d;
+    color: #c9d1d9;
+}
+
+.btn-outline-secondary:hover {
+    background-color: #30363d;
+    border-color: #30363d;
+}
+
+.badge {
+    font-weight: 500;
+}
+
+a {
+    color: #58a6ff;
+}
+
+a:hover {
+    color: #79c0ff;
+}
+
+.pagination .page-link {
+    background-color: #161b22;
+    border-color: #30363d;
+    color: #c9d1d9;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #1f6feb;
+    border-color: #1f6feb;
+}
+
+code {
+    color: #ffa657;
+    background-color: rgba(255, 166, 87, 0.1);
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0d1117;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #30363d;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #484f58;
+}
+
+/* Live detection overlay */
+.detection-box {
+    position: relative;
+    display: inline-block;
+}
+
+.detection-label {
+    position: absolute;
+    top: -25px;
+    left: 0;
+    background: rgba(0,0,0,0.7);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* Alarm flash */
+@keyframes alarm-flash {
+    0%, 100% { background-color: transparent; }
+    50% { background-color: rgba(220, 53, 69, 0.3); }
+}
+
+.alarm-active {
+    animation: alarm-flash 0.5s ease-in-out infinite;
+}
+
+/* Camera feed container */
+.camera-feed {
+    position: relative;
+    background: #000;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.camera-feed img, .camera-feed canvas {
+    width: 100%;
+    height: auto;
+}
+
+/* Stat card hover */
+.stat-card {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .container-fluid {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+}
+
+/* Attendance realtime feed */
+#attendance-feed {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+/* Alert item */
+.alert-item {
+    transition: background-color 0.3s;
+}
+
+.alert-item:hover {
+    background-color: rgba(255,255,255,0.05);
+}

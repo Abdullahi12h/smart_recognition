@@ -1,0 +1,96 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Students - Smart Recognition System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-people me-2"></i>Students</h3>
+    <a href="{% url 'student_add' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add Student</a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2">
+            <div class="col-md-6">
+                <input type="text" name="search" class="form-control" placeholder="Search by name or ID..." value="{{ request.GET.search }}">
+            </div>
+            <div class="col-md-3">
+                <select name="faculty" class="form-select">
+                    <option value="">All Faculties</option>
+                    {% for f in faculties %}
+                    <option value="{{ f.id }}" {% if request.GET.faculty == f.id|stringformat:"s" %}selected{% endif %}>{{ f.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-outline-secondary w-100"><i class="bi bi-search"></i> Search</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-striped table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Student ID</th>
+                    <th>Full Name</th>
+                    <th>Faculty</th>
+                    <th>Department</th>
+                    <th>Class</th>
+                    <th>Status</th>
+                    <th>Faces</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr>
+                    <td><code>{{ student.student_id }}</code></td>
+                    <td><a href="{% url 'student_detail' student.id %}">{{ student.full_name }}</a></td>
+                    <td>{{ student.faculty|default:"-" }}</td>
+                    <td>{{ student.department|default:"-" }}</td>
+                    <td>{{ student.student_class|default:"-" }}</td>
+                    <td>
+                        {% if student.is_active %}
+                        <span class="badge bg-success">Active</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Inactive</span>
+                        {% endif %}
+                        {% if student.is_registered %}
+                        <span class="badge bg-info"><i class="bi bi-person-check"></i> Face</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ student.faces.count }}</td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <a href="{% url 'student_detail' student.id %}" class="btn btn-outline-primary" title="View"><i class="bi bi-eye"></i></a>
+                            <a href="{% url 'student_edit' student.id %}" class="btn btn-outline-warning" title="Edit"><i class="bi bi-pencil"></i></a>
+                            <a href="{% url 'register_face' student.id %}" class="btn btn-outline-info" title="Register Face"><i class="bi bi-camera"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" class="text-center text-muted py-4">No students found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if is_paginated %}
+<nav class="mt-3">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+        {% endif %}
+        <li class="page-item active"><span class="page-link">{{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

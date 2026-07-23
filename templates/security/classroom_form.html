@@ -1,0 +1,67 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}{% if form.instance.pk %}Edit{% else %}Add{% endif %} Classroom - Smart Recognition System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-{% if form.instance.pk %}pencil{% else %}plus-circle{% endif %} me-2"></i>{% if form.instance.pk %}Edit{% else %}Add{% endif %} Classroom</h3>
+    <a href="{% url 'classroom_list' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post" class="row g-3">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="col-md-6">
+                <label for="id_name" class="form-label">Name</label>
+                <input type="text" name="name" id="id_name" class="form-control {% if form.name.errors %}is-invalid{% endif %}" value="{{ form.name.value|default:'' }}" required>
+                {% if form.name.errors %}<div class="invalid-feedback">{{ form.name.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+                <label for="id_code" class="form-label">Code</label>
+                <input type="text" name="code" id="id_code" class="form-control {% if form.code.errors %}is-invalid{% endif %}" value="{{ form.code.value|default:'' }}" required>
+                {% if form.code.errors %}<div class="invalid-feedback">{{ form.code.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-6">
+                <label for="id_location" class="form-label">Location</label>
+                <input type="text" name="location" id="id_location" class="form-control {% if form.location.errors %}is-invalid{% endif %}" value="{{ form.location.value|default:'' }}">
+                {% if form.location.errors %}<div class="invalid-feedback">{{ form.location.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+                <label for="id_capacity" class="form-label">Capacity</label>
+                <input type="number" name="capacity" id="id_capacity" class="form-control {% if form.capacity.errors %}is-invalid{% endif %}" value="{{ form.capacity.value|default:'0' }}">
+                {% if form.capacity.errors %}<div class="invalid-feedback">{{ form.capacity.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-6">
+                <label for="id_camera" class="form-label">Camera</label>
+                <select name="camera" id="id_camera" class="form-select {% if form.camera.errors %}is-invalid{% endif %}">
+                    <option value="">---------</option>
+                    {% for c in form.camera.field.queryset %}
+                    <option value="{{ c.id }}" {% if form.camera.value|stringformat:"s" == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+                {% if form.camera.errors %}<div class="invalid-feedback">{{ form.camera.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="col-12">
+                <div class="form-check">
+                    <input type="checkbox" name="is_active" id="id_is_active" class="form-check-input" {% if form.is_active.value %}checked{% endif %}>
+                    <label class="form-check-label" for="id_is_active">Active</label>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Save</button>
+                <a href="{% url 'classroom_list' %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

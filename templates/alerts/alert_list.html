@@ -1,0 +1,114 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Alerts - Smart Recognition System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-bell me-2"></i>Alerts</h3>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2">
+            <div class="col-md-4">
+                <label class="form-label">Type</label>
+                <select name="type" class="form-select">
+                    <option value="">All Types</option>
+                    <option value="info" {% if request.GET.type == 'info' %}selected{% endif %}>Information</option>
+                    <option value="warning" {% if request.GET.type == 'warning' %}selected{% endif %}>Warning</option>
+                    <option value="danger" {% if request.GET.type == 'danger' %}selected{% endif %}>Danger</option>
+                    <option value="success" {% if request.GET.type == 'success' %}selected{% endif %}>Success</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    <option value="active" {% if request.GET.status == 'active' %}selected{% endif %}>Active</option>
+                    <option value="acknowledged" {% if request.GET.status == 'acknowledged' %}selected{% endif %}>Acknowledged</option>
+                    <option value="resolved" {% if request.GET.status == 'resolved' %}selected{% endif %}>Resolved</option>
+                    <option value="dismissed" {% if request.GET.status == 'dismissed' %}selected{% endif %}>Dismissed</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <button type="submit" class="btn btn-outline-secondary w-100"><i class="bi bi-funnel"></i> Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-striped table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Title</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Camera</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for alert in alerts %}
+                <tr class="{% if alert.status == 'active' %}table-active{% endif %}">
+                    <td>{{ forloop.counter }}</td>
+                    <td>
+                        <strong>{{ alert.title }}</strong>
+                        <br><small class="text-muted">{{ alert.message|truncatechars:80 }}</small>
+                    </td>
+                    <td>
+                        <span class="badge bg-{% if alert.alert_type == 'danger' %}danger{% elif alert.alert_type == 'warning' %}warning{% elif alert.alert_type == 'info' %}info{% else %}success{% endif %}">
+                            {{ alert.get_alert_type_display }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if alert.status == 'active' %}
+                        <span class="badge bg-danger">Active</span>
+                        {% elif alert.status == 'acknowledged' %}
+                        <span class="badge bg-warning">Acknowledged</span>
+                        {% elif alert.status == 'resolved' %}
+                        <span class="badge bg-success">Resolved</span>
+                        {% elif alert.status == 'dismissed' %}
+                        <span class="badge bg-secondary">Dismissed</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ alert.camera.name|default:"-" }}</td>
+                    <td>{{ alert.created_at|date:"M d, Y H:i" }}</td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            {% if alert.status == 'active' %}
+                            <a href="{% url 'acknowledge_alert' alert.id %}" class="btn btn-outline-warning" title="Acknowledge"><i class="bi bi-check2"></i></a>
+                            <a href="{% url 'dismiss_alert' alert.id %}" class="btn btn-outline-secondary" title="Dismiss"><i class="bi bi-x-lg"></i></a>
+                            {% endif %}
+                            {% if alert.incident %}
+                            <a href="{% url 'incident_detail' alert.incident.id %}" class="btn btn-outline-info" title="View Incident"><i class="bi bi-shield-exclamation"></i></a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No alerts found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if is_paginated %}
+<nav class="mt-3">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+        {% endif %}
+        <li class="page-item active"><span class="page-link">{{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

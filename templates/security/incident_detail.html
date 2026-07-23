@@ -1,0 +1,88 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Incident #{{ incident.id }} - Smart Recognition System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-shield-exclamation me-2"></i>Incident Detail</h3>
+    <div>
+        {% if incident.status == 'new' or incident.status == 'investigating' %}
+        <a href="{% url 'resolve_incident' incident.id %}" class="btn btn-success"><i class="bi bi-check-lg"></i> Resolve</a>
+        {% endif %}
+        <a href="{% url 'incident_list' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0">Incident Information</h5></div>
+            <div class="card-body">
+                <table class="table">
+                    <tr><th style="width:140px">Category</th><td><span class="badge bg-info">{{ incident.get_category_display }}</span></td></tr>
+                    <tr><th>Severity</th><td>
+                        <span class="badge bg-{% if incident.severity == 'critical' %}danger{% elif incident.severity == 'high' %}warning{% elif incident.severity == 'medium' %}primary{% else %}secondary{% endif %}">
+                            {{ incident.get_severity_display }}
+                        </span>
+                    </td></tr>
+                    <tr><th>Status</th><td>
+                        {% if incident.status == 'new' %}
+                        <span class="badge bg-danger">New</span>
+                        {% elif incident.status == 'investigating' %}
+                        <span class="badge bg-warning">Investigating</span>
+                        {% elif incident.status == 'resolved' %}
+                        <span class="badge bg-success">Resolved</span>
+                        {% elif incident.status == 'dismissed' %}
+                        <span class="badge bg-secondary">Dismissed</span>
+                        {% endif %}
+                    </td></tr>
+                    <tr><th>Student</th><td>{{ incident.student.full_name|default:"N/A" }}</td></tr>
+                    <tr><th>Classroom</th><td>{{ incident.classroom.name|default:"N/A" }}</td></tr>
+                    <tr><th>Camera</th><td>{{ incident.camera.name|default:"N/A" }}</td></tr>
+                    <tr><th>Detected By</th><td>{{ incident.detected_by.get_full_name|default:incident.detected_by.username|default:"System" }}</td></tr>
+                    <tr><th>Detected At</th><td>{{ incident.detected_at|date:"F d, Y H:i:s" }}</td></tr>
+                    <tr><th>Resolved By</th><td>{{ incident.resolved_by.get_full_name|default:incident.resolved_by.username|default:"-" }}</td></tr>
+                    <tr><th>Resolved At</th><td>{{ incident.resolved_at|date:"F d, Y H:i:s"|default:"-" }}</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0">Evidence</h5></div>
+            <div class="card-body text-center">
+                {% if incident.evidence_image %}
+                <img src="{{ incident.evidence_image.url }}" class="img-fluid rounded border" alt="Evidence">
+                {% else %}
+                <div class="text-muted py-5">
+                    <i class="bi bi-image display-3 d-block mb-2"></i>
+                    <span>No evidence image available</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-3">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0">Description</h5></div>
+            <div class="card-body">
+                <p>{{ incident.description }}</p>
+            </div>
+        </div>
+    </div>
+    {% if incident.resolution_notes %}
+    <div class="col-12">
+        <div class="card border-success">
+            <div class="card-header bg-success text-white"><h5 class="mb-0">Resolution Notes</h5></div>
+            <div class="card-body">
+                <p>{{ incident.resolution_notes }}</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

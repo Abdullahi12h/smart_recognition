@@ -1,0 +1,49 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Notifications - Smart Recognition System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-bell me-2"></i>Notifications</h3>
+    <div>
+        <a href="{% url 'mark_all_read' %}" class="btn btn-outline-primary"><i class="bi bi-check-all"></i> Mark All Read</a>
+        <a href="{% url 'alert_list' %}" class="btn btn-outline-secondary"><i class="bi bi-shield-exclamation"></i> All Alerts</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="list-group list-group-flush">
+        {% for n in notifications %}
+        <div class="list-group-item list-group-item-action {% if not n.is_read %}list-group-item-primary{% endif %}">
+            <div class="d-flex w-100 justify-content-between align-items-start">
+                <div>
+                    <h6 class="mb-1">
+                        {% if not n.is_read %}<span class="badge bg-primary me-1">New</span>{% endif %}
+                        {{ n.title }}
+                    </h6>
+                    <p class="mb-1 text-muted">{{ n.message }}</p>
+                    <small class="text-muted">
+                        <i class="bi bi-clock me-1"></i>{{ n.created_at|timesince }} ago
+                        {% if n.is_read %}| Read {{ n.read_at|timesince }} ago{% endif %}
+                    </small>
+                </div>
+                <div>
+                    {% if not n.is_read %}
+                    <a href="{% url 'mark_read' n.id %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-check"></i></a>
+                    {% endif %}
+                    {% if n.alert %}
+                    <a href="{% url 'alert_list' %}" class="btn btn-sm btn-outline-info"><i class="bi bi-bell"></i></a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="list-group-item text-center text-muted py-5">
+            <i class="bi bi-bell-slash display-3 d-block mb-2"></i>
+            <p>No notifications yet</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

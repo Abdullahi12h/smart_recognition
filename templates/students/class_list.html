@@ -1,0 +1,41 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Classes - Smart Recognition System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-mortarboard me-2"></i>Student Classes</h3>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-striped table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Code</th>
+                    <th>Department</th>
+                    <th>Faculty</th>
+                    <th>Year</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in classes %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td><strong>{{ c.name }}</strong></td>
+                    <td><code>{{ c.code }}</code></td>
+                    <td>{{ c.department.name }}</td>
+                    <td>{{ c.department.faculty.name }}</td>
+                    <td><span class="badge bg-info">{{ c.year }}</span></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No classes found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
